@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ai Là Triệu Phú - Ôn Thi Học Kì I Toán Oxyz</title>
+    <!-- Thư viện MathJax để hiển thị công thức toán -->
+    <script>
+      window.MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          displayMath: [['$$', '$$'], ['\\[', '\\]']],
+          processEscapes: true,
+        },
+        options: {
+          renderActions: {
+            addMenu: []
+          }
+        }
+      };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-blue: #007bff;
+            --accent-green: #28a745;
+            --accent-orange: #fd7e14;
+            --navy-dark: #0a0e1a;
+            --navy-card: #151d35;
+            --navy-light: #222e54;
+            --text-light: #f8fafc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at center, var(--navy-light) 0%, var(--navy-dark) 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            overflow-x: hidden;
+        }
+
+        .game-wrapper {
+            width: 100%;
+            max-width: 1100px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 900px) {
+            .game-wrapper {
+                grid-template-columns: 3fr 1fr;
+            }
+        }
+
+        .game-container {
+            background: rgba(21, 29, 53, 0.9);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+            border: 2px solid var(--primary-blue);
+            backdrop-filter: blur(12px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 580px;
+        }
+
+        /* Màn hình hiển thị */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: slideUp 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--accent-orange), #ffea00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 15px rgba(253, 126, 20, 0.3);
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        h3 {
+            color: #38bdf8;
+            font-size: 1.2rem;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .welcome-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            line-height: 1.7;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent-green), #059669);
+            color: white;
+            border: none;
+            padding: 16px 45px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(40, 167, 69, 0.4);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 12px 25px rgba(40, 167, 69, 0.6);
+        }
+
+        /* Quyền trợ giúp */
+        .lifelines-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .lifeline-btn {
+            background: var(--navy-light);
+            border: 2px solid var(--primary-blue);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .lifeline-btn:hover:not(:disabled) {
+            background: var(--primary-blue);
+            transform: translateY(-3px) rotate(8deg);
+            box-shadow: 0 0 15px var(--primary-blue);
+        }
+
+        .lifeline-btn:disabled {
+            border-color: #475569;
+            color: #475569;
+            background: #1e293b;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .lifeline-btn:disabled::after {
+            content: "❌";
+            position: absolute;
+            font-size: 1.5rem;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Khung câu hỏi sửa lỗi Flexbox */
+        .question-box {
+            background: linear-gradient(135deg, #1e294b, #111827);
+            border: 2px solid var(--primary-blue);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            min-height: 120px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 0 0 20px rgba(0, 123, 255, 0.15);
+        }
+
+        /* Lớp trung gian đảm bảo công thức toán và chữ chạy cùng hàng tự nhiên */
+        .question-text-content {
+            display: block;
+            width: 100%;
+            font-size: 1.25rem;
+            font-weight: 600;
+            line-height: 1.8;
+            text-align: center;
+            color: var(--text-light);
+        }
+
+        /* Đáp án */
+        .answers-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        @media (min-width: 600px) {
+            .answers-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .answer-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 14px;
+            padding: 18px 24px;
+            text-align: left;
+            color: white;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .answer-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, rgba(0, 123, 255, 0.15), rgba(0, 123, 255, 0.35));
+            border-color: var(--primary-blue);
+            transform: translateY(-2px);
+        }
+
+        .answer-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .answer-prefix {
+            color: var(--accent-orange);
+            font-weight: 800;
+            margin-right: 12px;
+            font-size: 1.1rem;
+        }
+
+        .ans-content {
+            line-height: 1.6;
+        }
+
+        /* Trạng thái đáp án */
+        .answer-btn.correct {
+            background: linear-gradient(135deg, var(--accent-green), #047857) !important;
+            border-color: #10b981 !important;
+            animation: pulse-correct 0.3s ease infinite alternate;
+        }
+
+        .answer-btn.wrong {
+            background: linear-gradient(135deg, #ef4444, #b91c1c) !important;
+            border-color: #f87171 !important;
+        }
+
+        .answer-btn.hidden-option {
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        @keyframes pulse-correct {
+            from { transform: scale(1); }
+            to { transform: scale(1.02); }
+        }
+
+        /* Phản hồi */
+        .feedback-box {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .feedback-success { color: #10b981; text-shadow: 0 0 8px rgba(16,185,129,0.4); }
+        .feedback-fail { color: #f59e0b; text-shadow: 0 0 8px rgba(245,158,11,0.4); }
+
+        /* Khung Tiền Thưởng Thẳng Đứng (Money Ladder Sidebar) */
+        .ladder-sidebar {
+            background: rgba(21, 29, 53, 0.95);
+            border-radius: 24px;
+            padding: 20px;
+            border: 2px solid var(--navy-light);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        .ladder-title {
+            text-align: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: #94a3b8;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .ladder-list {
+            display: flex;
+            flex-direction: column-reverse; /* Sắp xếp từ mốc cao nhất ở trên */
+            gap: 8px;
+        }
+
+        .ladder-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 15px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.02);
+            font-size: 0.9rem;
+            color: #94a3b8;
+            transition: all 0.3s ease;
+        }
+
+        .ladder-row.active {
+            background: linear-gradient(90deg, var(--primary-blue), var(--navy-light));
+            color: white;
+            font-weight: 700;
+            box-shadow: 0 0 12px rgba(0, 123, 255, 0.4);
+            border-left: 4px solid var(--accent-orange);
+        }
+
+        .ladder-row.milestone {
+            color: var(--accent-orange);
+            font-weight: 700;
+        }
+
+        /* Biểu đồ khảo sát ý kiến */
+        .audience-chart {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            height: 120px;
+            margin: 15px auto;
+            max-width: 300px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            padding: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .chart-bar-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 50px;
+        }
+
+        .chart-bar {
+            width: 30px;
+            background: linear-gradient(to top, var(--primary-blue), #38bdf8);
+            border-radius: 6px 6px 0 0;
+            transition: height 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            height: 0;
+        }
+
+        .chart-bar.correct-bar {
+            background: linear-gradient(to top, var(--accent-green), #34d399);
+        }
+
+        .chart-label {
+            font-size: 0.8rem;
+            margin-top: 5px;
+            font-weight: 700;
+        }
+
+        .chart-val {
+            font-size: 0.75rem;
+            color: #cbd5e1;
+            margin-bottom: 3px;
+        }
+
+        /* Modal Gợi ý của thầy Phát */
+        .advisor-bubble {
+            background: radial-gradient(circle at top left, #1e294b, var(--navy-card));
+            border: 2px solid var(--accent-orange);
+            border-radius: 18px;
+            padding: 20px;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .advisor-avatar {
+            font-size: 3rem;
+        }
+
+        .advisor-content {
+            text-align: left;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .advisor-name {
+            font-weight: 800;
+            color: var(--accent-orange);
+            margin-bottom: 3px;
+        }
+
+        /* Màn hình kết thúc */
+        .end-prize {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--accent-orange);
+            margin: 25px 0;
+            text-shadow: 0 4px 10px rgba(253, 126, 20, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-wrapper">
+    <!-- KHUNG CHÍNH GAME -->
+    <div class="game-container">
+        
+        <!-- MÀN HÌNH CHÀO MỪNG -->
+        <div id="welcome-screen" class="screen active">
+            <h1>AI LÀ TRIỆU PHÚ 💸</h1>
+            <h3>CHINH PHỤC HỌC KÌ I - TOÁN 12 (Oxyz)</h3>
+            
+            <div class="welcome-card">
+                🎉 <b>“Chào mừng quý thầy cô và các em đến với trò chơi Tuyệt vời của ngày hôm nay!”</b> 🎉<br><br>
+                Hãy sẵn sàng bước lên chiếc ghế nóng, vượt qua 10 thử thách Toán học mang tính quyết định của phần <b>Hệ tọa độ trong không gian $Oxyz$</b> để nhận giải thưởng lên tới <b>100 triệu đồng</b>.<br><br>
+                💡 Trò chơi tích hợp 3 quyền trợ giúp cực đỉnh để đồng hành cùng em vượt ải!
+            </div>
+            
+            <button class="btn" onclick="startGame()">
+                BẮT ĐẦU CHINH PHỤC 🚀
+            </button>
+        </div>
+
+        <!-- MÀN HÌNH CHƠI GAME -->
+        <div id="game-screen" class="screen">
+            <!-- Quyền trợ giúp -->
+            <div class="lifelines-container">
+                <button id="help-5050" class="lifeline-btn" title="Quyền trợ giúp 50:50" onclick="use5050()">🌓</button>
+                <button id="help-call" class="lifeline-btn" title="Gọi điện cho Thầy Phát" onclick="useCallFriend()">📞</button>
+                <button id="help-audience" class="lifeline-btn" title="Hỏi ý kiến Sĩ tử 12" onclick="useAudience()">👥</button>
+            </div>
+
+            <!-- Khung câu hỏi sử dụng cấu trúc khối riêng biệt cho MathJax -->
+            <div class="question-box">
+                <div id="question-text" class="question-text-content">
+                    Đang chuẩn bị câu hỏi...
+                </div>
+            </div>
+
+            <!-- Trợ giúp trực quan hiển thị tại đây nếu kích hoạt -->
+            <div id="helper-display-zone"></div>
+
+            <!-- Đáp án -->
+            <div class="answers-grid">
+                <button class="answer-btn" id="btn-A" onclick="selectAnswer('A')">
+                    <span class="answer-prefix">A.</span><span class="ans-content" id="text-A"></span>
+                </button>
+                <button class="answer-btn" id="btn-B" onclick="selectAnswer('B')">
+                    <span class="answer-prefix">B.</span><span class="ans-content" id="text-B"></span>
+                </button>
+                <button class="answer-btn" id="btn-C" onclick="selectAnswer('C')">
+                    <span class="answer-prefix">C.</span><span class="ans-content" id="text-C"></span>
+                </button>
+                <button class="answer-btn" id="btn-D" onclick="selectAnswer('D')">
+                    <span class="answer-prefix">D.</span><span class="ans-content" id="text-D"></span>
+                </button>
+            </div>
+
+            <!-- Phản hồi trạng thái -->
+            <div class="feedback-box" id="feedback-text"></div>
+        </div>
+
+        <!-- MÀN HÌNH KẾT THÚC -->
+        <div id="end-screen" class="screen">
+            <h1 id="end-title">DỪNG CUỘC CHƠI 💥</h1>
+            <p id="end-msg" style="font-size: 1.15rem; line-height: 1.6; max-width: 600px; margin: 0 auto;"></p>
+            <div class="end-prize" id="end-prize-amount">0 VND</div>
+            <button class="btn" onclick="restartGame()">
+                CHƠI LẠI TRẬN MỚI 🔄
+            </button>
+        </div>
+
+    </div>
+
+    <!-- KHUNG ĐIỂM SỐ TIỀN THƯỞNG (SIDEBAR) -->
+    <div class="ladder-sidebar">
+        <div class="ladder-title">Thang Tiền Thưởng</div>
+        <div class="ladder-list" id="ladder-list-container">
+            <!-- Tự động kết xuất từ Javascript -->
+        </div>
+    </div>
+</div>
+
+<script>
+    // Dữ liệu bộ câu hỏi chuẩn hóa toán học học kì I - Oxyz
+    const questions = [
+        {
+            q: "Trong không gian $Oxyz$, cho điểm $A(1; -2; 3)$. Hình chiếu vuông góc của điểm $A$ lên mặt phẳng $(Oxy)$ có tọa độ là:",
+            options: {
+                A: "$(1; -2; 0)$",
+                B: "$(1; 0; 3)$",
+                C: "$(0; -2; 3)$",
+                D: "$(1; -2; 3)$"
+            },
+            correct: "A",
+            hint: "Khi chiếu lên mặt phẳng $(Oxy)$, thành phần tọa độ $z$ sẽ bằng $0$, các tọa độ $x, y$ giữ nguyên em nhé!"
+        },
+        {
+            q: "Trong không gian $Oxyz$, cho hai vectơ $\\vec{u} = (1; 2; 3)$ và $\\vec{v} = (2; 2; -1)$. Tích vô hướng $\\vec{u} \\cdot \\vec{v}$ bằng:",
+            options: {
+                A: "$5$",
+                B: "$3$",
+                C: "$9$",
+                D: "$0$"
+            },
+            correct: "B",
+            hint: "Áp dụng định nghĩa tích vô hướng: $\\vec{u} \\cdot \\vec{v} = x_1 x_2 + y_1 y_2 + z_1 z_2 = 1\\cdot 2 + 2\\cdot 2 + 3\\cdot(-1)$ xem nào!"
+        },
+        {
+            q: "Trong không gian $Oxyz$, mặt cầu $(S): (x-1)^2 + (y+2)^2 + z^2 = 9$ có tâm $I$ và bán kính $R$ là:",
+            options: {
+                A: "$I(-1; 2; 0), R=3$",
+                B: "$I(1; -2; 0), R=9$",
+                C: "$I(1; -2; 0), R=3$",
+                D: "$I(-1; 2; 0), R=9$"
+            },
+            correct: "C",
+            hint: "Phương trình chính tắc mặt cầu là $(x-a)^2 + (y-b)^2 + (z-c)^2 = R^2$. Đổi dấu tọa độ trong ngoặc để tìm tâm nhé."
+        },
+        {
+            q: "Trong không gian $Oxyz$, phương trình mặt phẳng đi qua điểm $M(1; 2; -3)$ và nhận $\\vec{n} = (2; -1; 4)$ làm vectơ pháp tuyến là:",
+            options: {
+                A: "$2x - y + 4z - 12 = 0$",
+                B: "$2x - y + 4z + 12 = 0$",
+                C: "$x + 2y - 3z + 12 = 0$",
+                D: "$2x - y + 4z + 10 = 0$"
+            },
+            correct: "B",
+            hint: "Dùng công thức: $A(x - x_0) + B(y - y_0) + C(z - z_0) = 0 \\Rightarrow 2(x-1) - 1(y-2) + 4(z+3) = 0$. Rút gọn đi nào."
+        },
+        {
+            q: "Trong không gian $Oxyz$, cho tam giác $ABC$ có $A(1;0;2)$, $B(-2;3;1)$, $C(4;3;3)$. Tọa độ trọng tâm $G$ của tam giác $ABC$ là:",
+            options: {
+                A: "$(1; 2; 2)$",
+                B: "$(3; 6; 6)$",
+                C: "$(1; 3; 2)$",
+                D: "$(1; 2; 3)$"
+            },
+            correct: "A",
+            hint: "Tìm trọng tâm tam giác bằng cách cộng trung bình cộng tọa độ của 3 đỉnh: $x_G = \\frac{x_A+x_B+x_C}{3}$."
+        },
+        {
+            q: "Trong không gian $Oxyz$, khoảng cách từ điểm $M(1; 2; 1)$ đến mặt phẳng $(P): 2x - 2y + z + 3 = 0$ bằng:",
+            options: {
+                A: "$2$",
+                B: "$\\frac{2}{3}$",
+                C: "$4$",
+                D: "$\\frac{4}{3}$"
+            },
+            correct: "B",
+            hint: "Sử dụng công thức khoảng cách: $d(M,(P)) = \\frac{|Ax_M + By_M + Cz_M + D|}{\\sqrt{A^2+B^2+C^2}}$."
+        },
+        {
+            q: "Trong không gian $Oxyz$, mặt phẳng đi qua ba điểm $A(2;0;0)$, $B(0;-3;0)$, $C(0;0;4)$ có phương trình là:",
+            options: {
+                A: "$\\frac{x}{2} + \\frac{y}{-3} + \\frac{z}{4} = 0$",
+                B: "$\\frac{x}{2} + \\frac{y}{-3} + \\frac{z}{4} = 1$",
+                C: "$\\frac{x}{2} + \\frac{y}{3} + \\frac{z}{4} = 1$",
+                D: "$2x - 3y + 4z = 1$"
+            },
+            correct: "B",
+            hint: "Ba điểm nằm trên ba trục tọa độ! Hãy áp dụng phương trình mặt phẳng theo đoạn chắn: $\\frac{x}{a} + \\frac{y}{b} + \\frac{z}{c} = 1$."
+        },
+        {
+            q: "Trong không gian $Oxyz$, cho hai điểm $A(1; 3; -1)$ và $B(3; -1; 5)$. Mặt phẳng trung trực của đoạn thẳng $AB$ có phương trình là:",
+            options: {
+                A: "$x - 2y + 3z - 6 = 0$",
+                B: "$x - 2y + 3z + 6 = 0$",
+                C: "$2x - 4y + 6z - 5 = 0$",
+                D: "$x - 2y + 3z - 10 = 0$"
+            },
+            correct: "A",
+            hint: "Mặt phẳng trung trực đi qua trung điểm $I(2; 1; 2)$ của $AB$ và nhận vectơ $\\vec{AB} = (2; -4; 6)$ làm vectơ pháp tuyến."
+        },
+        {
+            q: "Trong không gian $Oxyz$, góc giữa hai mặt phẳng $(P): x + y + 2z - 1 = 0$ và $(Q): 2x - y + z + 3 = 0$ bằng:",
+            options: {
+                A: "$30^\\circ$",
+                B: "$60^\\circ$",
+                C: "$45^\\circ$",
+                D: "$90^\\circ$"
+            },
+            correct: "B",
+            hint: "Tính cosin góc giữa hai mặt phẳng: $\\cos \\varphi = \\frac{|\\vec{n_P} \\cdot \\vec{n_Q}|}{|\\vec{n_P}| \\cdot |\\vec{n_Q}|}$. Tính ra cos bằng $1/2$ đấy!"
+        },
+        {
+            q: "Trong không gian $Oxyz$, cho mặt cầu $(S): x^2 + y^2 + z^2 - 2x + 4y - 2z - 3 = 0$. Mặt phẳng $(P): x + 2y + 2z + m = 0$ tiếp xúc với mặt cầu $(S)$ khi tổng các giá trị $m$ có thể có bằng:",
+            options: {
+                A: "$2$",
+                B: "$-2$",
+                C: "$4$",
+                D: "$-4$"
+            },
+            correct: "A",
+            hint: "Mặt cầu có tâm $I(1;-2;1)$ và bán kính $R=3$. Mặt phẳng tiếp xúc mặt cầu khi khoảng cách $d(I, (P)) = R$. Giải tìm $m$ rồi cộng lại nhé!"
+        }
+    ];
+
+    const prizeMilestones = [
+        "1 Triệu", "2 Triệu", "5 Triệu", "10 Triệu", "20 Triệu", 
+        "30 Triệu", "40 Triệu", "60 Triệu", "80 Triệu", "100 TRIỆU"
+    ];
+
+    let currentQuestionIndex = 0;
+    let lockAnswers = false;
+    let activatedLifelines = {
+        fiftyFifty: false,
+        callFriend: false,
+        audience: false
+    };
+
+    // Bộ phát âm thanh Synth (Web Audio API)
+    let audioCtx = null;
+
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+    }
+
+    function playSound(type) {
+        try {
+            initAudio();
+            if (!audioCtx) return;
+            
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            const now = audioCtx.currentTime;
+
+            if (type === 'success') {
+                // Arpeggio vui vẻ đi lên
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(261.63, now); // C4
+                osc.frequency.setValueAtTime(329.63, now + 0.15); // E4
+                osc.frequency.setValueAtTime(392.00, now + 0.3); // G4
+                osc.frequency.setValueAtTime(523.25, now + 0.45); // C5
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.8);
+                osc.start(now);
+                osc.stop(now + 0.8);
+            } else if (type === 'fail') {
+                // Tiếng trầm tuột xuống buồn bã
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220.00, now); // A3
+                osc.frequency.exponentialRampToValueAtTime(80.00, now + 0.8);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.8);
+                osc.start(now);
+                osc.stop(now + 0.8);
+            } else if (type === 'click') {
+                // Âm kịch tính ngắn khi chọn đáp án
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(150, now);
+                osc.frequency.exponentialRampToValueAtTime(300, now + 0.15);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                osc.start(now);
+                osc.stop(now + 0.15);
+            } else if (type === 'sparkle') {
+                // Âm thanh lấp lánh khi dùng trợ giúp
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, now);
+                osc.frequency.exponentialRampToValueAtTime(1760, now + 0.3);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            }
+        } catch (e) {
+            console.log("Audio Error:", e);
+        }
+    }
+
+    // Giả lập giọng nói Thầy Phát bằng Web Speech Synthesis
+    function speakThayPhat(text) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'vi-VN';
+            utterance.rate = 1.05;
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    // Khởi tạo bảng mốc điểm ở Sidebar bên hông
+    function renderLadder() {
+        const container = document.getElementById('ladder-list-container');
+        container.innerHTML = '';
+        prizeMilestones.forEach((prize, idx) => {
+            const row = document.createElement('div');
+            row.classList.add('ladder-row');
+            if (idx === 2 || idx === 4 || idx === 9) {
+                row.classList.add('milestone'); // Mốc an toàn quan trọng
+            }
+            row.id = `sidebar-step-${idx}`;
+            
+            row.innerHTML = `
+                <span>Câu ${idx + 1}</span>
+                <span>${prize}</span>
+            `;
+            container.appendChild(row);
+        });
+    }
+
+    // Khởi động Game
+    function startGame() {
+        initAudio();
+        showScreen('game-screen');
+        currentQuestionIndex = 0;
+        lockAnswers = false;
+        
+        // Reset trạng thái trợ giúp
+        activatedLifelines = { fiftyFifty: false, callFriend: false, audience: false };
+        document.querySelectorAll('.lifeline-btn').forEach(btn => {
+            btn.disabled = false;
+        });
+
+        speakThayPhat("Chào mừng quý thầy cô và các em đến với trò chơi Tuyệt vời của ngày hôm nay");
+        renderLadder();
+        loadQuestion();
+    }
+
+    // Chuyển đổi màn hình
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    // Đưa câu hỏi mới lên giao diện
+    function loadQuestion() {
+        lockAnswers = false;
+        document.getElementById('feedback-text').innerHTML = '';
+        document.getElementById('helper-display-zone').innerHTML = ''; // dọn dẹp trợ giúp cũ
+        
+        const keys = ['A', 'B', 'C', 'D'];
+        keys.forEach(key => {
+            const btn = document.getElementById(`btn-${key}`);
+            btn.className = 'answer-btn';
+            btn.disabled = false;
+        });
+
+        // Highlight mốc tiền hiện tại trên sidebar
+        prizeMilestones.forEach((_, idx) => {
+            const row = document.getElementById(`sidebar-step-${idx}`);
+            if (row) {
+                if (idx === currentQuestionIndex) {
+                    row.classList.add('active');
+                } else {
+                    row.classList.remove('active');
+                }
+            }
+        });
+
+        // Thiết lập nội dung câu hỏi
+        const currentQ = questions[currentQuestionIndex];
+        document.getElementById('question-text').innerHTML = `<b>Câu ${currentQuestionIndex + 1}:</b> ${currentQ.q}`;
+        document.getElementById('text-A').innerHTML = currentQ.options.A;
+        document.getElementById('text-B').innerHTML = currentQ.options.B;
+        document.getElementById('text-C').innerHTML = currentQ.options.C;
+        document.getElementById('text-D').innerHTML = currentQ.options.D;
+
+        // Cho MathJax quét và render lại toán học
+        if (window.MathJax && window.MathJax.typesetPromise) {
+            window.MathJax.typesetPromise();
+        }
+    }
+
+    // Chọn đáp án
+    function selectAnswer(selectedLetter) {
+        if (lockAnswers) return;
+        lockAnswers = true;
+        
+        playSound('click');
+
+        const currentQ = questions[currentQuestionIndex];
+        const correctLetter = currentQ.correct;
+        const selectedBtn = document.getElementById(`btn-${selectedLetter}`);
+        const correctBtn = document.getElementById(`btn-${correctLetter}`);
+
+        // Khóa tất cả các nút đáp án
+        const keys = ['A', 'B', 'C', 'D'];
+        keys.forEach(key => document.getElementById(`btn-${key}`).disabled = true);
+
+        if (selectedLetter === correctLetter) {
+            // Đúng
+            selectedBtn.classList.add('correct');
+            document.getElementById('feedback-text').innerHTML = `<span class="feedback-success">🌟 Quá tuyệt, Thầy Phát chúc mừng em! 🌟</span>`;
+            speakThayPhat("Quá tuyệt, Thầy Phát chúc mừng em");
+            playSound('success');
+
+            setTimeout(() => {
+                if (currentQuestionIndex === questions.length - 1) {
+                    endGame(true, prizeMilestones[9]);
+                } else {
+                    currentQuestionIndex++;
+                    loadQuestion();
+                }
+            }, 3000);
+        } else {
+            // Sai
+            selectedBtn.classList.add('wrong');
+            correctBtn.classList.add('correct');
+            document.getElementById('feedback-text').innerHTML = `<span class="feedback-fail">😢 Tiếc thật, chưa chính xác, cố lên em! 😢</span>`;
+            speakThayPhat("Tiếc thật, chưa chính xác, cố lên em");
+            playSound('fail');
+
+            // Tính mốc điểm an toàn đạt được
+            let safetyPrize = "0 đồng";
+            if (currentQuestionIndex >= 4) safetyPrize = prizeMilestones[4]; // Mốc 20 Triệu
+            else if (currentQuestionIndex >= 2) safetyPrize = prizeMilestones[2]; // Mốc 5 Triệu
+
+            setTimeout(() => {
+                endGame(false, safetyPrize);
+            }, 3500);
+        }
+    }
+
+    // TRỢ GIÚP 1: 50/50
+    function use5050() {
+        if (lockAnswers || activatedLifelines.fiftyFifty) return;
+        activatedLifelines.fiftyFifty = true;
+        document.getElementById('help-5050').disabled = true;
+        playSound('sparkle');
+
+        const currentQ = questions[currentQuestionIndex];
+        const correctLetter = currentQ.correct;
+        
+        // Tìm 2 đáp án sai để ẩn
+        const keys = ['A', 'B', 'C', 'D'];
+        let wrongKeys = keys.filter(k => k !== correctLetter);
+        
+        // Xáo trộn ngẫu nhiên và chọn ra 2 đáp án sai để ẩn
+        wrongKeys.sort(() => Math.random() - 0.5);
+        const hideKeys = wrongKeys.slice(0, 2);
+
+        hideKeys.forEach(key => {
+            document.getElementById(`btn-${key}`).classList.add('hidden-option');
+            document.getElementById(`btn-${key}`).disabled = true;
+        });
+    }
+
+    // TRỢ GIÚP 2: Gọi điện thoại cho Thầy Phát
+    function useCallFriend() {
+        if (lockAnswers || activatedLifelines.callFriend) return;
+        activatedLifelines.callFriend = true;
+        document.getElementById('help-call').disabled = true;
+        playSound('sparkle');
+
+        const currentQ = questions[currentQuestionIndex];
+        const helperZone = document.getElementById('helper-display-zone');
+
+        helperZone.innerHTML = `
+            <div class="advisor-bubble">
+                <div class="advisor-avatar">👨‍🏫</div>
+                <div class="advisor-content">
+                    <div class="advisor-name">Thầy Phát Gợi Ý:</div>
+                    <div>"Hãy nhớ kĩ kiến thức lý thuyết này nè em: <b>${currentQ.hint}</b>. Thầy tin chắc em sẽ xử lý gọn câu này!"</div>
+                </div>
+            </div>
+        `;
+        
+        speakThayPhat("Này học trò cưng, hãy tập trung vào hướng dẫn của thầy Phát để tìm ra đáp án chính xác nhé!");
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+            window.MathJax.typesetPromise();
+        }
+    }
+
+    // TRỢ GIÚP 3: Hỏi ý kiến "Sĩ tử 12" (Khán giả)
+    function useAudience() {
+        if (lockAnswers || activatedLifelines.audience) return;
+        activatedLifelines.audience = true;
+        document.getElementById('help-audience').disabled = true;
+        playSound('sparkle');
+
+        const currentQ = questions[currentQuestionIndex];
+        const correctLetter = currentQ.correct;
+
+        // Tạo phân phối bình chọn ngẫu nhiên nhưng thiên về đáp án đúng (tầm 60% - 85%)
+        const correctVotes = Math.floor(Math.random() * 25) + 60; // 60% đến 85%
+        let remaining = 100 - correctVotes;
+
+        const otherKeys = ['A', 'B', 'C', 'D'].filter(k => k !== correctLetter);
+        const vote1 = Math.floor(Math.random() * (remaining - 5));
+        remaining -= vote1;
+        const vote2 = Math.floor(Math.random() * remaining);
+        const vote3 = remaining - vote2;
+
+        const votes = {
+            [correctLetter]: correctVotes,
+            [otherKeys[0]]: vote1,
+            [otherKeys[1]]: vote2,
+            [otherKeys[2]]: vote3
+        };
+
+        const helperZone = document.getElementById('helper-display-zone');
+        helperZone.innerHTML = `
+            <div style="text-align: center; margin: 15px 0;">
+                <p style="font-weight: 700; color: #38bdf8; margin-bottom: 5px;">📊 Kết quả khảo sát ý kiến từ 100 Sĩ Tử Lớp 12:</p>
+                <div class="audience-chart">
+                    <div class="chart-bar-container">
+                        <span class="chart-val">${votes['A']}%</span>
+                        <div id="bar-A" class="chart-bar ${correctLetter === 'A' ? 'correct-bar' : ''}"></div>
+                        <span class="chart-label">A</span>
+                    </div>
+                    <div class="chart-bar-container">
+                        <span class="chart-val">${votes['B']}%</span>
+                        <div id="bar-B" class="chart-bar ${correctLetter === 'B' ? 'correct-bar' : ''}"></div>
+                        <span class="chart-label">B</span>
+                    </div>
+                    <div class="chart-bar-container">
+                        <span class="chart-val">${votes['C']}%</span>
+                        <div id="bar-C" class="chart-bar ${correctLetter === 'C' ? 'correct-bar' : ''}"></div>
+                        <span class="chart-label">C</span>
+                    </div>
+                    <div class="chart-bar-container">
+                        <span class="chart-val">${votes['D']}%</span>
+                        <div id="bar-D" class="chart-bar ${correctLetter === 'D' ? 'correct-bar' : ''}"></div>
+                        <span class="chart-label">D</span>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // Animation kích hoạt chiều cao cột biểu đồ sau khi render
+        setTimeout(() => {
+            ['A', 'B', 'C', 'D'].forEach(k => {
+                const bar = document.getElementById(`bar-${k}`);
+                if (bar) bar.style.height = `${votes[k]}px`;
+            });
+        }, 100);
+
+        speakThayPhat("Số đông các bạn học sinh khác đang bình chọn rất nhiệt tình cho phương án cao nhất đấy!");
+    }
+
+    // Kết thúc trò chơi
+    function endGame(isWin, finalPrize) {
+        showScreen('end-screen');
+        const titleEl = document.getElementById('end-title');
+        const msgEl = document.getElementById('end-msg');
+        const prizeEl = document.getElementById('end-prize-amount');
+
+        if (isWin) {
+            titleEl.innerText = "CHÚC MỪNG TRIỆU PHÚ! 🏆";
+            titleEl.style.color = "var(--accent-green)";
+            msgEl.innerText = "Em đã xuất sắc chinh phục trọn vẹn 10 câu hỏi Hình Học Oxyz một cách tuyệt đối!";
+            prizeEl.innerText = `${finalPrize} VNĐ`;
+            speakThayPhat("Chúc mừng em đã xuất sắc trở thành triệu phú toán học ngày hôm nay!");
+        } else {
+            titleEl.innerText = "DỪNG CUỘC CHƠI! 💥";
+            titleEl.style.color = "var(--accent-orange)";
+            msgEl.innerText = "Tiếc quá em ơi! Bài thi học kì 1 đang vẫy gọi, cố gắng ôn lại công thức và phục thù ở lượt chơi sau nhé!";
+            prizeEl.innerText = `Phần thưởng an toàn: ${finalPrize}`;
+        }
+    }
+
+    // Khởi động lại
+    function restartGame() {
+        showScreen('welcome-screen');
+    }
+</script>
+
+</body>
+</html>
